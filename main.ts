@@ -56,10 +56,16 @@
  *   #6  beats #15 — crit2: petting the keyboard is a real comic idea, not
  *                   just a grievance with a twist.
  * Final:
- *   #1  beats #6  — crit5, then crit2: both are funny, but #6 ends flat on
- *                   "instead" and lists its props, while #1 closes on the
- *                   visual punch of the cat sleeping on the keyboard — and
- *                   does it in fewer characters (116 vs 127).
+ *   #1  beats #6  — crit5, then crit2: both are funny, and #1 is itself a
+ *                   chain of three grievances (chair bought, box ignored,
+ *                   dinner typed through), not something other than a list.
+ *                   It wins on delivery, not on the idea alone — the cat-on-
+ *                   keyboard idea is not unique to this entry. What #1 does
+ *                   best is hold the reveal to the very end: the punchline
+ *                   lands in the final phrase, when the keyboard turns out
+ *                   to be the cat's bed. #6 ends flat on "instead" after its
+ *                   best joke has already passed. #1 also does it in fewer
+ *                   characters (116 vs 127).
  *
  * CHAMPION (entry): #1
  * RUNNER-UP:        #6 — "One star: new desk, expensive chair, zero boxes. He
@@ -72,6 +78,18 @@ import { join } from "node:path";
 
 const ENTRY: string =
   "One star. He bought a fancy desk chair, ignored my box, then typed through dinner on the keyboard I was sleeping on.";
+
+// Regression guards for the current champion entry: the entry must stay
+// anchored in at least one cat obsession and at least one concrete WFH
+// object, so a future edit cannot drift into a generic complaint.
+// Both sets use words the current champion line actually contains.
+const CAT_OBSESSION_ANCHORS: readonly string[] = [
+  "box",
+  "keyboard",
+  "lap",
+  "dinner",
+];
+const WFH_OBJECT_ANCHORS: readonly string[] = ["chair", "keyboard", "desk"];
 
 function gate(entry: string): void {
   const chars: number = entry.length;
@@ -87,6 +105,17 @@ function gate(entry: string): void {
   }
   if (words < 14 || words > 22) {
     throw new Error(`gate fail: word count ${words} outside 14-22`);
+  }
+  const lower: string = entry.toLowerCase();
+  if (!CAT_OBSESSION_ANCHORS.some((anchor) => lower.includes(anchor))) {
+    throw new Error(
+      "gate fail: entry has no cat-obsession anchor (box/keyboard/lap/dinner)",
+    );
+  }
+  if (!WFH_OBJECT_ANCHORS.some((anchor) => lower.includes(anchor))) {
+    throw new Error(
+      "gate fail: entry has no WFH-object anchor (chair/keyboard/desk)",
+    );
   }
 }
 
